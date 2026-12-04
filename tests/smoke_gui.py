@@ -71,9 +71,18 @@ check(len(cv.form.components) == n0 + len(COMPONENT_TYPES) + 1, "undo delete")
 # sichqoncha bilan surish
 c = cv.form.component("btnNew")
 x0 = c.x
-QTest.mousePress(cv, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(c.x + 5, c.y + 5))
-QTest.mouseMove(cv, QPoint(c.x + 45, c.y + 5))
-QTest.mouseRelease(cv, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(c.x + 45, c.y + 5))
+from PySide6.QtCore import QEvent, QPointF
+from PySide6.QtGui import QMouseEvent
+def mouse(kind, pt, buttons):
+    lp = QPointF(pt)
+    ev = QMouseEvent(kind, lp, QPointF(cv.mapToGlobal(pt)), Qt.MouseButton.LeftButton if kind != QEvent.Type.MouseMove else Qt.MouseButton.NoButton,
+                     buttons, Qt.KeyboardModifier.NoModifier)
+    QApplication.sendEvent(cv, ev)
+L = Qt.MouseButton.LeftButton
+mouse(QEvent.Type.MouseButtonPress, QPoint(c.x + 5, c.y + 5), L)
+mouse(QEvent.Type.MouseMove, QPoint(c.x + 25, c.y + 5), L)
+mouse(QEvent.Type.MouseMove, QPoint(c.x + 45, c.y + 5), L)
+mouse(QEvent.Type.MouseButtonRelease, QPoint(c.x + 45, c.y + 5), Qt.MouseButton.NoButton)
 check(c.x != x0, f"mouse drag moved component {x0}->{c.x}")
 # formani qayta tiklash: namunaviy loyiha bilan ishlash uchun keraksizlarini o'chiramiz
 cv.form.components = sample_project().form("MainForm").components
