@@ -1,0 +1,74 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Core tests (model + SQLite)
+        run: python tests/test_core.py
+
+      - name: GUI smoke test (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tests/smoke_gui.py
+
+      - name: Build EXE (PyInstaller)
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name QVisualDB --icon icon.ico --add-data "icon.ico;."
+          --exclude-module tkinter
+          main.py
+
+      - name: Check EXE starts
+        shell: pwsh
+        run: |
+          $env:QVDB_SELFTEST = "1"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $p = Start-Process -FilePath "dist\QVisualDB.exe" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "EXE exited with code $($p.ExitCode)" }
+          Get-Item dist\QVisualDB.exe | Select-Object Name, Length
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $ver = (Select-String -Path app\__init__.py -Pattern 'APP_VERSION = "(.+)"').Matches[0].Groups[1].Value
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$ver" installer.iss
+          Get-ChildItem Output
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QVisualDB-windows
+          path: |
+            Output/*.exe
+            dist/QVisualDB.exe
+
+      - name: GitHub Release (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Output/*.exe
+            dist/QVisualDB.exe
