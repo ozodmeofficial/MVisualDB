@@ -68,6 +68,9 @@ cv.select_all(); cv.delete_selected()
 check(len(cv.form.components) == 0, "delete all")
 cv.undo()
 check(len(cv.form.components) == n0 + len(COMPONENT_TYPES) + 1, "undo delete")
+cv.form.components = sample_project().form("MainForm").components
+cv.rebuild()
+w.props._sel_key = None; w.props.refresh()
 # sichqoncha bilan surish
 c = cv.form.component("btnNew")
 x0 = c.x
@@ -84,10 +87,7 @@ mouse(QEvent.Type.MouseMove, QPoint(c.x + 25, c.y + 5), L)
 mouse(QEvent.Type.MouseMove, QPoint(c.x + 45, c.y + 5), L)
 mouse(QEvent.Type.MouseButtonRelease, QPoint(c.x + 45, c.y + 5), Qt.MouseButton.NoButton)
 check(c.x != x0, f"mouse drag moved component {x0}->{c.x}")
-# formani qayta tiklash: namunaviy loyiha bilan ishlash uchun keraksizlarini o'chiramiz
-cv.form.components = sample_project().form("MainForm").components
-cv.rebuild()
-w.props._sel_key = None; w.props.refresh()
+cv.selected = []
 # form props
 cv.selected = []; w.props._sel_key = None; w.props.refresh()
 w.props._set("title", "Test", True)
