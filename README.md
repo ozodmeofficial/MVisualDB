@@ -18,7 +18,7 @@ QVisualDB — Qt (PySide6) va SQLite asosidagi vizual ma'lumotlar bazasi ilovala
 1. Shu papkani GitHub repozitoriyga yuklang.
 2. Actions → **Build Windows installer** avtomatik ishga tushadi (yoki "Run workflow" tugmasini bosing).
 3. Bu jarayon testlarni o'tkazadi, PyInstaller bilan `QVisualDB.exe`ni yig'adi, exe ishga tushishini tekshiradi va Inno Setup bilan `QVisualDB-Setup-1.0.0.exe`ni yaratadi.
-4. Tayyor fayllar Actions sahifasidagi **Artifacts** bo'limida bo'ladi. `v1.0.0` kabi teg qo'ysangiz, Releases bo'limida ham paydo bo'ladi.
+4. Tayyor fayllar **Releases** bo'limida (`v<versiya>`) va Actions → **Artifacts** da paydo bo'ladi. Yangi versiya uchun `app/__init__.py` dagi `APP_VERSION` ni oshiring.
 
 ## Lokal ishga tushirish
 ```

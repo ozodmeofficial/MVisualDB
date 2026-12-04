@@ -52,9 +52,11 @@ jobs:
         run: choco install innosetup -y --no-progress
 
       - name: Build installer
+        id: inst
         shell: pwsh
         run: |
           $ver = (Select-String -Path app\__init__.py -Pattern 'APP_VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "version=$ver" >> $env:GITHUB_OUTPUT
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$ver" installer.iss
           Get-ChildItem Output
 
@@ -65,10 +67,21 @@ jobs:
             Output/*.exe
             dist/QVisualDB.exe
 
-      - name: GitHub Release (tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: GitHub Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.inst.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: QVisualDB ${{ steps.inst.outputs.version }}
+          make_latest: true
+          body: |
+            **QVisualDB ${{ steps.inst.outputs.version }}** — vizual ma'lumotlar bazasi ilovalari konstruktori (Qt/PySide6 + SQLite).
+
+            - `QVisualDB-Setup-${{ steps.inst.outputs.version }}.exe` — o'rnatuvchi (tavsiya etiladi)
+            - `QVisualDB.exe` — o'rnatmasdan ishlaydigan (portable) versiya
+
+            Windows 10/11 x64. Interfeys: o'zbek / русский / English.
           files: |
             Output/*.exe
             dist/QVisualDB.exe
